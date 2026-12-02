@@ -25,11 +25,9 @@ spec:
     spec:
       securityContext:
         runAsNonRoot: true
-      imagePullSecrets:
-        - name: ghcr-pull-secret
       containers:
         - name: ${{ values.component_id }}
-          image: ghcr.io/jordanpasildo-tmx-org/creation-test:latest
+          image: image-registry.openshift-image-registry.svc:5000/jpasildo-tmx-dev/${{ values.component_id }}:latest
           imagePullPolicy: Always
           securityContext:
             allowPrivilegeEscalation: false

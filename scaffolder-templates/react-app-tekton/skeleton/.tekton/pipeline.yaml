@@ -58,11 +58,36 @@ spec:
               echo "==> Successfully checked out commit $(git rev-parse HEAD)"
 
     # --------------------------------------------------------------------------
-    # Task 2: Deploy to OpenShift Topology
+    # Task 2: Build Container Image via OpenShift BuildConfig
+    # --------------------------------------------------------------------------
+    - name: build-image
+      runAfter:
+        - fetch-repository
+      workspaces:
+        - name: source
+          workspace: shared-workspace
+      taskSpec:
+        workspaces:
+          - name: source
+        steps:
+          - name: oc-build
+            image: quay.io/openshift/origin-cli:latest
+            workingDir: $(workspaces.source.path)/source
+            script: |
+              #!/usr/bin/env sh
+              set -eu
+              echo "==> Applying ImageStream and BuildConfig..."
+              oc apply -f k8s/build.yaml
+              echo "==> Building container image in-cluster via OpenShift BuildConfig..."
+              oc start-build ${{ values.component_id }} --from-dir=. --follow --wait
+              echo "==> Container image built and pushed to internal OpenShift registry!"
+
+    # --------------------------------------------------------------------------
+    # Task 3: Deploy to OpenShift Topology
     # --------------------------------------------------------------------------
     - name: deploy-to-openshift
       runAfter:
-        - fetch-repository
+        - build-image
       workspaces:
         - name: source
           workspace: shared-workspace
@@ -79,4 +104,5 @@ spec:
               echo "==> Deploying Kubernetes manifests to OpenShift Topology..."
               oc apply -f k8s/deployment.yaml
               oc rollout restart deployment/${{ values.component_id }}
+              oc rollout status deployment/${{ values.component_id }} --timeout=180s
               echo "==> Application successfully deployed to OpenShift Topology!"
