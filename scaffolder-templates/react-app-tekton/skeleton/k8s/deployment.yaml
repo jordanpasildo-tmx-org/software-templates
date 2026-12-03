@@ -27,7 +27,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: ${{ values.component_id }}
-          image: image-registry.openshift-image-registry.svc:5000/jpasildo-tmx-dev/${{ values.component_id }}:latest
+          image: image-registry.openshift-image-registry.svc:5000/jpasildo-tmx-2-dev/${{ values.component_id }}:latest
           imagePullPolicy: Always
           securityContext:
             allowPrivilegeEscalation: false
